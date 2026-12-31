@@ -1,0 +1,17 @@
+{
+  "name": "MTG 卡片搜尋",
+  "short_name": "MTG",
+  "description": "Magic: The Gathering 卡片搜尋與組牌（MTG_deckeditor 搜尋版）",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#141218",
+  "theme_color": "#1c2733",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
