@@ -46,11 +46,20 @@ const DISCLAIMER = "MTG Deck Builder is unofficial Fan Content permitted under t
 
 const ART = 12;	// 牌組列才有：所選版本的代號
 
+const TODAY = (function() { var d = new Date(), z = function(n) { return ("0" + n).slice(-2); }; return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()); })();
+// PRINTS 的一筆資料是否已發售
+function printReleased(s) { var d = s.split(",")[3]; return !d || d <= TODAY; }
+var allCards = cardData.slice();	// 含未發售
+
 var cardById = {};
 var setByCode = {};
 (function() {
 	SET_LIST.forEach(function(x) { setByCode[x[0]] = x; });
 	cardData.forEach(function(c) { cardById[c[ID]] = c; });
+	// 未發售的卡與系列不列出，到了發售日自動出現 (舊牌組裡已有的仍讀得到)
+	var keep = function(arr, fn) { var r = arr.filter(fn); arr.length = 0; r.forEach(function(x) { arr.push(x); }); };
+	keep(cardData, function(c) { return PRINTS[c[ID]][1].split(";").some(printReleased); });
+	keep(SET_LIST, function(s) { return s[2] <= TODAY; });
 })();
 
 function escapeHtml(s)
@@ -122,23 +131,30 @@ function ptNum(c, i) { var p = c[FACES][0][3]; if(!p || p.indexOf("/") == -1) re
 /*  版本                                                       */
 /* ========================================================= */
 
-// [{key, rar, set, back, uuid}]
-var printCache = {};
+// [{key, rar, set, back, uuid}]；printsOf 只有已發售的版本
+var printCache = {}, releasedCache = {};
 function printsOf(c)
+{
+	var id = c[ID];
+	if(releasedCache[id]) return releasedCache[id];
+	var r = allPrints(c).filter(function(p) { return p.out; });
+	return releasedCache[id] = r.length ? r : allPrints(c);
+}
+function allPrints(c)
 {
 	var id = c[ID];
 	if(printCache[id]) return printCache[id];
 	return printCache[id] = PRINTS[id][1].split(";").map(function(s) {
 		var p = s.split(",");
-		return { key: p[0], rar: p[1].charAt(0), back: p[1].length > 1, set: p[0].split("-")[0], b64: p[2] };
+		return { key: p[0], rar: p[1].charAt(0), back: p[1].length > 1, set: p[0].split("-")[0], b64: p[2], out: printReleased(s) };
 	});
 }
-function defaultPrint(c) { return printsOf(c)[PRINTS[c[ID]][0]]; }
+function defaultPrint(c) { return allPrints(c)[PRINTS[c[ID]][0]]; }
 function deckCardId(row) { return row[ART] || defaultPrint(row).key; }
 function artRow(card)
 {
 	if(!card[ART]) return defaultPrint(card);
-	return printsOf(card).filter(function(p) { return p.key == card[ART]; })[0] || defaultPrint(card);
+	return allPrints(card).filter(function(p) { return p.key == card[ART]; })[0] || defaultPrint(card);
 }
 function uuidOf(p)
 {
@@ -167,7 +183,7 @@ function withArt(card, key)
 {
 	if(!card || !key) return card;
 	var base = cardById[card[ID]];
-	if(!printsOf(base).some(function(p) { return p.key == key; })) return card;
+	if(!allPrints(base).some(function(p) { return p.key == key; })) return card;
 	if(key == defaultPrint(base).key) return base;
 	var c = base.slice();
 	c[ART] = key;
@@ -446,7 +462,7 @@ function cardFromName(name)
 		nameIndex = {};
 		var put = function(k, c, w) { k = nameKey(k); if(!k) return; var o = nameIndex[k]; if(!o || w > o[1]) nameIndex[k] = [c, w]; };
 		// 全名優先於單面名；同名時可用的卡優先於測試卡
-		cardData.forEach(function(c) {
+		allCards.forEach(function(c) {
 			var u = (c[LEGAL] == "NN" ? 0 : 1) - (isExtra(c) ? 0.5 : 0);
 			put(c[NAME], c, 40 + u);
 			if(c[FACES].length > 1) c[FACES].forEach(function(f, i) { put(f[0], c, 30 - i * 5 + u); });

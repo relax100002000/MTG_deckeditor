@@ -13,6 +13,7 @@ function thumb(c){ return cardImgSrc(c); }
 var CARDS = cardData.map(function(c, i){
 	var sets = [], rar = [];
 	PRINTS[c[ID]][1].split(';').forEach(function(p){
+		if(!printReleased(p)) return;
 		var s = p.slice(0, p.indexOf('-')), r = p.charAt(p.indexOf(',') + 1);
 		if(sets.indexOf(s) == -1) sets.push(s);
 		if(rar.indexOf(r) == -1) rar.push(r);

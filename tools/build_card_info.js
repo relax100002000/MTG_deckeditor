@@ -130,7 +130,7 @@ function limitOf(name, type, text) {
 		if (!ps.length) { console.log("  skip duplicate key", c.name); continue; }
 		ps.forEach(p => { usedKey.add(p.key); (sets[p.set] = sets[p.set] || 0); sets[p.set]++; });
 		// 預設卡圖：最新的一般版本 (現行卡框、高解析度優先)
-		const score = p => p.plain * 8 + (p.frame == "2015" || p.frame == "2003" ? 4 : 0) + (p.date <= VER ? 2 : 0) + p.hi;
+		const score = p => p.plain * 8 + (p.frame == "2015" || p.frame == "2003" ? 4 : 0) + (p.date <= VER ? 100 : 0) + p.hi;
 		let def = 0;
 		ps.forEach((p, i) => { const d = score(p) - score(ps[def]); if (d > 0 || (d == 0 && p.date > ps[def].date)) def = i; });
 		const id = ps[0].key;
@@ -146,7 +146,7 @@ function limitOf(name, type, text) {
 		const flag = (meld ? "m" : "") + (c.game_changer ? "g" : "") + (c.reserved ? "r" : "");
 		const mv = (ps[def].mv || (ps.slice().reverse().find(p => p.mv) || {}).mv) || 0;
 		rows.push([id, rev ? F[0][0] : c.name, c.cmc != null ? c.cmc : (c.card_faces[0].cmc || 0), colors, WUBRG(c.color_identity), (c.keywords || []).join("|"), lg("standard") + lg("commander"), flag, limitOf(c.name, type, text), c.edhrec_rank || 0, mv, F.map(f => f.slice())]);
-		prints.push([id, def, ps.map(p => p.key + "," + p.rar + (p.back ? "b" : "") + "," + b64(p.id)).join(";")]);
+		prints.push([id, def, ps.map(p => p.key + "," + p.rar + (p.back ? "b" : "") + "," + b64(p.id) + (p.date > VER ? "," + p.date : "")).join(";")]);
 		// 中文：繁中印刷優先，沒有規則文字才用簡中 (轉繁體)
 		let z = r.zht, src = "t";
 		if (r.zhs && (!z || z.full < r.zhs.full)) { z = r.zhs; src = "s"; }
@@ -189,9 +189,9 @@ const SET_GROUPS = ${j(TYPE_ZH.map(x => x[0]))};
 const SET_LIST = [\n` + setRows.map(j).join(",\n") + `\n];
 // 別名版本的卡名 → ID
 const NAME_ALIAS = ` + j(alias) + ";\n\nconst cardData = [\n" + rows.map(j).join(",\n") + "\n];\n");
-	w("card_prints.js", head("Printings (" + prints.reduce((n, p) => n + p[2].split(";").length, 0) + ")") + "// ID: [預設版本的索引, \"系列-編號,稀有度(b=有背面圖),Scryfall id (base64url);...\"]\nconst PRINTS = {\n" + prints.map(p => j(p[0]) + ":" + j([p[1], p[2]])).join(",\n") + "\n};\n");
+	w("card_prints.js", head("Printings (" + prints.reduce((n, p) => n + p[2].split(";").length, 0) + ")") + "// ID: [預設版本的索引, \"系列-編號,稀有度(b=有背面圖),Scryfall id (base64url)[,發售日 (產生資料時尚未發售的才有)];...\"]\nconst PRINTS = {\n" + prints.map(p => j(p[0]) + ":" + j([p[1], p[2]])).join(",\n") + "\n};\n");
 	w("card_zh.js", head("Chinese printed text (" + zh.length + " cards)") + "// ID: [來源 t=繁中印刷 s=簡中印刷轉繁體, [卡名], [類別], [文字]]\nconst CARD_ZH = {\n" + zh.map(z => j(z[0]) + ":" + j(z.slice(1))).join(",\n") + "\n};\n// 副類別譯名 (由上面的類別欄對出來)\nconst ZH_SUB = " + j(Object.fromEntries(Object.entries(subVote).sort().map(([k, v]) => [k, Object.entries(v).sort((a, b) => b[1] - a[1])[0][0]]))) + ";\n");
-	w("data_ver.js", "var DATA_VER = \"" + VER + "\";\n");
+	w("data_ver.js", "var DATA_VER = \"" + VER + "." + Date.now().toString(36) + "\";\n");	// 重建一次就換一個，讓瀏覽器重新下載
 	const cnt = (i, l) => rows.filter(r => r[6][i] == l).length;
 	console.log("  cards " + rows.length + " / standard " + cnt(0, "L") + " (ban " + cnt(0, "B") + ") / commander " + cnt(1, "L") + " (ban " + cnt(1, "B") + ") / zh " + zh.length + " / no image " + noImg + " / alias " + Object.keys(alias).length);
 	console.log("Done.");

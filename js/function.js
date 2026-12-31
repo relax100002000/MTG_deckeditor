@@ -1030,6 +1030,9 @@ function showVersion()
 	str += "MTG Deck Builder\n";
 	str += "(based on WIXOSS_deckeditor by ZZZ)\n";
 	str += "\n";
+	str += "20261231 v1.01\n";
+	str += "1.未發售的卡、系列、版本不列出，到發售日自動出現\n";
+	str += "\n";
 	str += "20261231 v1.00\n";
 	str += "1.First release.\n";
 	str += "2.收錄 " + cardData.length + " 張實體卡、" + SET_LIST.length + " 個系列；資料日期 " + DATA_DATE + "\n";
