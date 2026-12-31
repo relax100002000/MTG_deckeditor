@@ -52,6 +52,9 @@ Magic: The Gathering（魔法風雲會）的組牌器，以 WIXOSS_deckeditor �
 - 卡圖：外連 Scryfall
 
 ## Release note
+20261231 v1.02
+1.search/：牌組面板新增「刪除」按鈕，可刪除已儲存的牌組（與 deckeditor 主頁共用）
+
 20261231 v1.01
 1.未發售的卡、系列、版本不列出（搜尋、選單、換卡圖），到發售日自動出現；發售後要跑 `update.bat` 才會有正確的賽制可用狀態
 
