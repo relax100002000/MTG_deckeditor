@@ -818,7 +818,7 @@ if('serviceWorker' in navigator) window.addEventListener('load', function(){ nav
 window.__proto = {state: state, compute: compute, run: run, parseQuery: parseQuery, deck: deck, deckAdd: deckAdd, deckRemove: deckRemove, deckCode: deckCode, loadCode: loadCode, saveAs: saveAs, readNames: readNames, showDetail: showDetail};
 lastCtx = ctxKey(); fromURL(); el('q').value = state.q; el('searchbox').classList.toggle('has', !!state.q);
 applyTheme(); run();
-el('disclaimer').textContent = '© Legend Story Studios. ' + DISCLAIMER;
+el('disclaimer').textContent = DISCLAIMER;
 })();
 
 /* ===== 卡片詳細：左右滑切換上一張／下一張（手機） ===== */
